@@ -3,7 +3,10 @@
 
     const cleanupKey = Symbol.for("vitrify.ambient.cleanup");
     const property = "--vitrify-artwork";
-    const style = document.documentElement.style;
+    const lyricsCoverProperty = "--vitrify-lyrics-cover";
+    const root = document.documentElement;
+    const style = root.style;
+    const lyricsCoverClass = "vitrify-has-lyrics-cover";
     const cache = new Map();
     const swatches = ["VIBRANT_NON_ALARMING", "VIBRANT", "PROMINENT", "DESATURATED"];
     const albumUri = /^spotify:album:[a-zA-Z0-9]+$/;
@@ -18,7 +21,12 @@
     let currentKey;
     let generation = 0;
 
+    function readImageId(image) {
+        return typeof image === "string" ? spotifyImage.exec(image)?.[1]?.toLowerCase() : undefined;
+    }
+
     function readSwatch(api, uri) {
+        if (!uri || typeof api?.colorExtractor !== "function") return Promise.resolve(undefined);
         return Promise.resolve()
             .then(() => api.colorExtractor(uri))
             .then(colors => swatches.map(name => colors?.[name])
@@ -38,7 +46,7 @@
             const size = 16;
             const canvas = document.createElement("canvas");
             canvas.width = canvas.height = size;
-            const context = canvas.getContext("2d", { willReadFrequently: true });
+            const context = canvas.getContext("2d");
             if (!context) return undefined;
 
             context.drawImage(image, 0, 0, size, size);
@@ -90,13 +98,22 @@
     async function update() {
         const item = player.data?.item;
         const track = typeof item?.uri === "string" && playableUri.test(item.uri) ? item.uri : undefined;
-        const candidate = item?.album?.uri ?? item?.metadata?.album_uri;
-        const album = typeof candidate === "string" && albumUri.test(candidate) ? candidate : undefined;
-        const images = [item?.metadata?.image_small_url, item?.metadata?.image_url,
-            item?.metadata?.image_large_url];
-        const imageId = images.map(image => typeof image === "string" ? spotifyImage.exec(image)?.[1] : undefined)
-            .find(Boolean)?.toLowerCase();
-        const key = track && (album ?? (imageId ? `artwork:${imageId}` : track));
+        const album = track && [item?.album?.uri, item?.metadata?.album_uri]
+            .find(uri => typeof uri === "string" && albumUri.test(uri));
+        const smallCover = readImageId(item?.metadata?.image_small_url);
+        const cover = readImageId(item?.metadata?.image_url);
+        const largeCover = readImageId(item?.metadata?.image_large_url);
+        const listedCover = readImageId(item?.images?.[0]?.url);
+        const imageId = smallCover ?? cover ?? largeCover ?? listedCover;
+        const coverId = largeCover ?? cover ?? listedCover ?? smallCover;
+        root.classList.toggle(lyricsCoverClass, Boolean(coverId));
+        if (coverId) {
+            style.setProperty(lyricsCoverProperty, `url("https://i.scdn.co/image/${coverId}")`);
+        } else {
+            style.removeProperty(lyricsCoverProperty);
+        }
+
+        const key = album ?? (imageId ? `artwork:${imageId}` : track);
         if (key === currentKey) return;
 
         currentKey = key;
@@ -104,8 +121,12 @@
         const color = key && await extract(window.Spicetify, key, album, track, imageId);
 
         if (revision !== generation) return;
-        if (color) style.setProperty(property, color);
-        else style.removeProperty(property);
+        if (color) {
+            style.setProperty(property, color);
+        } else {
+            currentKey = undefined;
+            style.removeProperty(property);
+        }
     }
 
     window[cleanupKey] = () => {
@@ -113,13 +134,16 @@
         player?.removeEventListener("songchange", update);
         generation += 1;
         style.removeProperty(property);
+        style.removeProperty(lyricsCoverProperty);
+        root.classList.remove(lyricsCoverClass);
     };
 
     function start() {
         const api = window.Spicetify;
-        const ready = api?.Player?.addEventListener && api?.colorExtractor;
+        const ready = api?.Player?.addEventListener;
         const item = api?.Player?.data?.item;
-        const hasRestoredArtwork = item?.metadata?.image_url || item?.metadata?.image_small_url;
+        const hasRestoredArtwork = item?.metadata?.image_url || item?.metadata?.image_small_url
+            || item?.metadata?.image_large_url || item?.images?.[0]?.url;
         // Spicetify can restore the paused track without dispatching songchange.
         if ((!ready || !hasRestoredArtwork) && performance.now() < startupDeadline) {
             startupTimer = setTimeout(start, 200);
