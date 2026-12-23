@@ -32,4 +32,4 @@ For your first Spicetify apply, use `spicetify backup apply` in place of `spicet
 
 ## Compatibility
 
-Vitrify is in pre-beta. Dark and Light have been checked in Spotify desktop on macOS. The Windows deployment script is included, and live Windows testing is pending. Vitrify respects reduced motion, reduced transparency, and high-contrast preferences. Check your Spotify version against the [Spicetify releases](https://github.com/spicetify/cli/releases) before updating.
+Vitrify is in pre-beta. Dark and Light have been checked in Spotify desktop on macOS and Windows. The Windows compatibility pass used Spotify 1.3.3.264. Vitrify respects reduced motion, reduced transparency, and high-contrast preferences. Check your Spotify version against the [Spicetify releases](https://github.com/spicetify/cli/releases) before updating.
