@@ -1,0 +1,9 @@
+{
+  "name": "Vitrify",
+  "description": "Layered glass surfaces, a floating player, and two carefully balanced color schemes.",
+  "preview": "assets/preview.png",
+  "readme": "README.md",
+  "usercss": "user.css",
+  "schemes": "color.ini",
+  "tags": ["dark", "light", "glass"]
+}

@@ -1,0 +1,617 @@
+/* Design tokens. Spicetify supplies the palette from color.ini. */
+@property --vitrify-artwork {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
+:root {
+    --vitrify-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --vitrify-radius-window: 20px;
+    --vitrify-radius-player: var(--vitrify-radius-window);
+    --vitrify-radius-card: 14px;
+    --vitrify-radius-row: 9px;
+    --vitrify-radius-pill: 999px;
+    --vitrify-gap: 8px;
+    --vitrify-inset: 4px;
+    --vitrify-blur: 14px;
+    --vitrify-backdrop: blur(var(--vitrify-blur));
+    --vitrify-titlebar: rgba(var(--spice-rgb-sidebar), 0.56);
+    --vitrify-ambient-strength: 48%;
+    --vitrify-fast: 150ms;
+    --vitrify-ambient-duration: 620ms;
+    --vitrify-rim-width: 1px;
+
+    --vitrify-accent: var(--spice-button);
+    --vitrify-accent-ink: var(--spice-sidebar);
+    --vitrify-focus: var(--vitrify-accent);
+    --vitrify-edge: rgba(var(--spice-rgb-text), 0.10);
+    --vitrify-highlight: rgb(255 255 255 / 24%);
+    --vitrify-reflection: rgba(var(--spice-rgb-shadow), 0.16);
+    --vitrify-hover: rgba(var(--spice-rgb-text), 0.085);
+    --vitrify-bed: color-mix(in srgb, var(--spice-sidebar) 84%, var(--spice-main-elevated));
+    --vitrify-panel: rgba(var(--spice-rgb-main), 0.78);
+    --vitrify-sidebar: rgba(var(--spice-rgb-player), 0.73);
+    --vitrify-dock: rgba(var(--spice-rgb-player), 0.83);
+    --vitrify-control: rgba(var(--spice-rgb-main-elevated), 0.78);
+    --vitrify-overlay: var(--spice-main-elevated);
+    --vitrify-sticky: var(--spice-player);
+    --vitrify-sticky-columns: var(--vitrify-sticky);
+    --vitrify-button-glint: linear-gradient(154deg, rgb(255 255 255 / 24%), transparent 43%,
+        rgba(var(--spice-rgb-shadow), 0.13));
+    --vitrify-pigment: var(--vitrify-artwork, transparent);
+    --vitrify-tint: color-mix(in srgb, var(--vitrify-pigment) var(--vitrify-ambient-strength), transparent);
+    --vitrify-wash: color-mix(in srgb, var(--vitrify-tint) 66%, transparent);
+    --vitrify-wash-soft: color-mix(in srgb, var(--vitrify-tint) 25%, transparent);
+    --vitrify-edge-light: color-mix(in srgb, var(--vitrify-tint) 62%, var(--vitrify-highlight));
+    --vitrify-selected: color-mix(in srgb, var(--vitrify-tint) 30%, var(--spice-tab-active));
+    --vitrify-specular: linear-gradient(99deg, transparent 3%, var(--vitrify-edge-light) 24%,
+        rgb(255 255 255 / 21%) 36%, transparent 79%);
+    --vitrify-edge-wash: linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 12px);
+    --vitrify-glint: linear-gradient(164deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 2%) 28%, transparent 56%);
+    --vitrify-lens: radial-gradient(ellipse at 16% 0%, var(--vitrify-wash), transparent 76%),
+        linear-gradient(130deg, transparent 60%, var(--vitrify-wash-soft)), var(--vitrify-glint);
+    --vitrify-content-glint: radial-gradient(ellipse at 12% 0%, var(--vitrify-wash-soft), transparent 65%),
+        var(--vitrify-glint);
+    --vitrify-rim: inset 0 0 0 1px var(--vitrify-edge), inset 0 2px 3px rgb(255 255 255 / 4%),
+        inset 0 -1px var(--vitrify-reflection);
+    --vitrify-lift: 0 2px 6px rgba(var(--spice-rgb-shadow), 0.16);
+    --vitrify-shadow: 0 3px 9px rgba(var(--spice-rgb-shadow), 0.13),
+        0 12px 28px rgba(var(--spice-rgb-shadow), 0.14);
+    --vitrify-overlay-shadow: 0 5px 12px rgba(var(--spice-rgb-shadow), 0.17),
+        0 18px 40px rgba(var(--spice-rgb-shadow), 0.22);
+
+    transition: --vitrify-artwork var(--vitrify-ambient-duration) ease-out;
+}
+
+/* Constrain very dark, bright or saturated swatches before mixing them into text surfaces. */
+@supports (color: oklch(from red l c h / alpha)) {
+    :root {
+        --vitrify-pigment: oklch(from var(--vitrify-artwork) clamp(0.55, l, 0.71) min(c, 0.18) h / alpha);
+        /* Borrow the artwork hue while the scheme's button color anchors lightness. */
+        --vitrify-accent-seed: oklch(from var(--spice-button) l 0 none);
+        --vitrify-accent-light: oklch(from var(--vitrify-tint) 0.59 min(c, 0.17) calc(h + 12)
+            / clamp(0, calc(alpha * 2), 1));
+        --vitrify-accent-mix: color-mix(in oklch, var(--vitrify-accent-seed) 70%, var(--vitrify-accent-light));
+        --vitrify-accent: oklch(from var(--vitrify-accent-mix) l min(calc(c * 1.8), 0.14) h / 1);
+        --vitrify-sticky: rgb(from color-mix(in srgb, var(--spice-player) 64%, var(--vitrify-tint)) r g b / 0.97);
+        --vitrify-sticky-columns: rgb(from var(--vitrify-sticky) r g b / 0.99);
+    }
+}
+
+@supports (color: contrast-color(black)) {
+    :root {
+        --vitrify-accent-ink: contrast-color(var(--vitrify-accent));
+    }
+}
+
+/* Keep Spotify's grid, drag regions, window chrome and scroll containers. */
+#main {
+    --encore-body-font-stack: var(--vitrify-font);
+    font-family: var(--vitrify-font);
+    background-color: var(--vitrify-bed, var(--spice-sidebar));
+}
+
+/* Spotify paints its own opaque grid over #main. Anchor to its panel IDs. */
+#main :is(.Root__top-container, div:has(> #Desktop_LeftSidebar_Id):has(> #main-view)) {
+    background-color: var(--vitrify-bed, var(--spice-sidebar));
+    background-image: radial-gradient(ellipse at 14% 12%, var(--vitrify-tint), transparent 68%),
+        radial-gradient(ellipse at 84% 105%, var(--vitrify-wash), transparent 60%);
+}
+
+#main :is(.encore-dark-theme, .encore-light-theme) {
+    --encore-body-font-stack: var(--vitrify-font);
+}
+
+#main-view,
+#main .Root__main-view {
+    background-color: var(--vitrify-panel);
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-content-glint);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-window);
+    box-shadow: var(--vitrify-rim);
+}
+
+#Desktop_LeftSidebar_Id,
+#main :is(.Root__left-sidebar, .main-yourLibraryX-root, .Root__right-sidebar,
+          [data-testid="right-sidebar"], [data-testid="now-playing-view"], [data-testid="queue-panel"]) {
+    background-color: var(--vitrify-sidebar);
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-lens);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-window);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+/* Keep the resize handle outside the panel's rounded scroll region. */
+#main #Desktop_LeftSidebar_Id > nav,
+#main #Desktop_LeftSidebar_Id > nav > div,
+#main #Desktop_LeftSidebar_Id :is(.YourLibraryX, .main-yourLibraryX-root) {
+    background: transparent;
+    border-radius: var(--vitrify-radius-window);
+    box-shadow: none;
+}
+
+/* Preserve the contrast-aware artwork base on the current Now Playing panel. */
+#main :is(.NowPlayingView, .main-nowPlayingView-container) {
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-lens);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-window);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+/* The right sidebar's paint and clipping wrappers share the panel curve. */
+#main :is(.Root__right-sidebar-peek, .Root__right-sidebar-overlayWrapper, .Root__right-sidebar-peekContent):has([data-npv-root]),
+#main aside:has(> [data-npv-root]) {
+    border-radius: var(--vitrify-radius-window);
+}
+
+#main .Root__right-sidebar-peek:has([data-npv-root]),
+#main aside:has(> [data-npv-root]),
+#main aside:has(> [data-npv-root])::before {
+    background-color: transparent;
+}
+
+#main [data-npv-root] {
+    background-color: var(--vitrify-sidebar);
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-lens);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-window);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+#main [data-npv-root],
+#main .NowPlayingView [data-testid="NPV_Panel_OpenDiv"] {
+    --section-border-radius: var(--vitrify-radius-card);
+}
+
+/* Spotify supplies a dark scrim on image-backed artist cards in either scheme. */
+#main [data-npv-root]
+    :is([style*="background-image"][style*="linear-gradient"][style*="url("], .main-nowPlayingView-aboutArtistHasImage)
+    h2 {
+    --text-base: #f5f7ff;
+    color: var(--text-base);
+}
+
+#main [data-npv-root] [data-testid="cover-drop-target"] img {
+    border-radius: var(--vitrify-radius-card);
+}
+
+/* Keep native hit regions while letting the grid's ambient light reach the title bar. */
+#main #global-nav-bar {
+    background-color: var(--vitrify-titlebar);
+}
+
+/* Navigation. Let Spotify position its controls around the native title bar. */
+#global-nav-bar input:is([type="search"], [role="searchbox"]),
+.Root__globalNav .main-topBar-searchBar input {
+    color: var(--spice-text);
+    background-color: var(--vitrify-control);
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-content-glint);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-pill);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+    transition: background-color var(--vitrify-fast), box-shadow var(--vitrify-fast);
+}
+
+#global-nav-bar input:is([type="search"], [role="searchbox"]):not(
+    .searchInputCollapsed:not(.forceExpandSearchInput) *
+)::placeholder {
+    color: var(--spice-subtext);
+}
+
+#global-nav-bar input:is([type="search"], [role="searchbox"]):hover {
+    background-color: var(--spice-main-elevated);
+}
+
+#global-nav-bar input:is([type="search"], [role="searchbox"]):focus {
+    box-shadow: var(--vitrify-rim), 0 0 0 2px var(--vitrify-focus);
+}
+
+/* In newer clients Home sits alongside the search field without a test ID. */
+#global-nav-bar :is([data-testid="home-button"], button:has(+ div input:is([type="search"], [role="searchbox"])),
+                    .main-globalNav-historyButtons button, [data-testid="top-bar-back-button"],
+                    [data-testid="top-bar-forward-button"]) {
+    background-color: var(--vitrify-control);
+    background-image: var(--vitrify-specular), var(--vitrify-content-glint);
+    background-size: 100% 1px, auto, auto;
+    background-repeat: no-repeat;
+    border-radius: var(--vitrify-radius-pill);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+    transition: background-color var(--vitrify-fast), box-shadow var(--vitrify-fast);
+}
+
+#global-nav-bar :is([data-testid="home-button"], button:has(+ div input:is([type="search"], [role="searchbox"])),
+                    .main-globalNav-historyButtons button, [data-testid="top-bar-back-button"],
+                    [data-testid="top-bar-forward-button"]):enabled:hover {
+    background-color: var(--spice-main-elevated);
+}
+
+#global-nav-bar :is([data-testid="home-button"], button:has(+ div input:is([type="search"], [role="searchbox"])),
+                    .main-globalNav-historyButtons button):enabled:active {
+    box-shadow: var(--vitrify-rim), inset 0 2px 4px var(--vitrify-reflection);
+}
+
+/* The outer player retains Spotify's grid sizing and responsive controls. */
+#main :is(div:has(> [data-testid="now-playing-bar"]), .Root__now-playing-bar) {
+    background-color: transparent;
+}
+
+#main :is([data-testid="now-playing-bar"], .main-nowPlayingBar-container) {
+    margin-inline: var(--vitrify-inset);
+    padding-inline: var(--vitrify-gap);
+    min-width: 0;
+    border-radius: var(--vitrify-radius-player);
+    background-color: var(--vitrify-dock);
+    background-image: var(--vitrify-specular), var(--vitrify-edge-wash), var(--vitrify-lens);
+    background-size: 100% 1px, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+    box-shadow: var(--vitrify-rim), var(--vitrify-shadow);
+}
+
+#main [data-testid="now-playing-bar"] .main-nowPlayingBar-container {
+    margin-inline: 0;
+    padding-inline: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#main :is([data-testid="now-playing-widget"], [data-testid="now-playing-widget-v2"])
+    :is([data-testid="cover-art-container"], .main-nowPlayingWidget-coverArt),
+#main :is([data-testid="now-playing-widget"], [data-testid="now-playing-widget-v2"])
+    [data-testid="cover-art-container"] img {
+    border-radius: var(--vitrify-radius-row);
+}
+
+#main [data-testid="now-playing-bar"] [data-testid="cover-art-container"] img {
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+/* Style the native primary face, leaving the button's dimensions and focus ring intact. */
+#main :is([data-testid="now-playing-bar"], [data-testid="topbar"], [data-testid="playlist-toolbar"],
+          .main-actionBar-ActionBarRow)
+    :is([data-testid="control-button-playpause"], [data-testid="play-button"], [data-encore-id="buttonPrimary"])
+    :is([class*="button-primary__inner"], .encore-bright-accent-set) {
+    --background-base: var(--vitrify-accent);
+    --text-base: var(--vitrify-accent-ink);
+    --essential-base: var(--vitrify-accent-ink);
+    background-color: var(--vitrify-accent);
+    background-image: var(--vitrify-button-glint);
+    color: var(--vitrify-accent-ink);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+#main [data-testid="now-playing-bar"] [data-testid="control-button-playpause"]:enabled:hover
+    [class*="button-primary__inner"] {
+    filter: brightness(1.07);
+}
+
+#main [data-testid="now-playing-bar"] [data-testid="control-button-playpause"]:enabled:active
+    [class*="button-primary__inner"] {
+    filter: brightness(0.94);
+    box-shadow: var(--vitrify-rim), inset 0 2px 3px var(--vitrify-reflection);
+}
+
+#main [data-testid="now-playing-bar"]
+    :is([data-testid="player-controls"], [data-testid="general-controls"], [data-testid="volume-bar"])
+    button:not([data-testid="control-button-playpause"]) {
+    border-radius: var(--vitrify-radius-pill);
+    transition: background-color var(--vitrify-fast);
+}
+
+#main [data-testid="now-playing-bar"]
+    :is([data-testid="player-controls"], [data-testid="general-controls"], [data-testid="volume-bar"])
+    button:enabled:not([data-testid="control-button-playpause"]):is(:hover, [aria-pressed="true"], [aria-checked="true"]) {
+    background-color: var(--vitrify-hover);
+}
+
+#main [data-testid="now-playing-bar"]
+    :is([data-testid="player-controls"], [data-testid="general-controls"], [data-testid="volume-bar"])
+    button:enabled:not([data-testid="control-button-playpause"]):active {
+    background-color: var(--vitrify-selected);
+}
+
+#main [data-testid="now-playing-bar"] :is([data-testid="playback-progressbar"], [data-testid="volume-bar"]) .progress-bar {
+    --bg-color: rgba(var(--spice-rgb-text), 0.18);
+    --fg-color: var(--vitrify-accent);
+    --is-active-fg-color: var(--vitrify-accent);
+}
+
+#main [data-testid="now-playing-bar"] :is([data-testid="playback-progressbar"], [data-testid="volume-bar"])
+    [data-testid="progress-bar-background"] {
+    box-shadow: inset 0 1px var(--vitrify-reflection), inset 0 -1px rgb(255 255 255 / 8%);
+}
+
+#main [data-testid="now-playing-bar"] [data-testid="progress-bar-handle"] {
+    background-color: var(--vitrify-accent);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+/* Home, search and library. Keep existing carousels and virtualized lists. */
+#main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"]) {
+    border-radius: var(--vitrify-radius-card);
+    background-color: rgba(var(--spice-rgb-card), 0.72);
+    background-image: var(--vitrify-glint);
+    box-shadow: inset 0 0 0 1px var(--vitrify-edge);
+    transition: background-color var(--vitrify-fast), box-shadow var(--vitrify-fast);
+}
+
+#main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"])
+    :is(.main-card-imageContainer, .main-cardImage-imageWrapper):not(.main-cardImage-circular) {
+    border-radius: var(--vitrify-radius-row);
+}
+
+#main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"])
+    :where(a, button):focus-visible {
+    outline-offset: 2px;
+}
+
+#main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"])
+    :is(.main-card-cardTitle, .main-card-cardTitleLink) {
+    letter-spacing: -0.015em;
+}
+
+#main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"]):is(:hover, :focus-within) {
+    background-color: var(--spice-highlight);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+#main [data-testid="home-page"] :is([data-testid="shortcut-background"], .view-homeShortcutsGrid-shortcut) {
+    border-radius: var(--vitrify-radius-row);
+    box-shadow: inset 0 0 0 1px var(--vitrify-edge);
+}
+
+#Desktop_LeftSidebar_Id :is([role="row"], [data-encore-id="listRow"]) {
+    border-radius: var(--vitrify-radius-row);
+}
+
+#Desktop_LeftSidebar_Id :is([role="row"], [data-encore-id="listRow"]):is(:hover, :focus-within) {
+    background-color: var(--vitrify-hover);
+}
+
+/* Fade Spotify's decorative background into the actual view surface. */
+#main :is([data-testid="album-page"], [data-testid="playlist-page"])
+    [data-seamless-gradient]:not(.main-entityHeader-container):empty {
+    --color-to: transparent;
+    --dither: none;
+    background-color: transparent;
+}
+
+#main :is([data-testid="album-page"], [data-testid="playlist-page"])
+    :is(.main-actionBarBackground-background, .playlist-playlist-actionBarBackground-background):empty {
+    mask-image: linear-gradient(#000, transparent);
+}
+
+/* Album and playlist pages keep Spotify's artwork, headers and sticky behavior. */
+#main :is([data-testid="album-page"], [data-testid="playlist-page"], [data-testid="artist-page"]) .main-entityHeader-image {
+    border-radius: var(--vitrify-radius-card);
+    box-shadow: var(--vitrify-shadow);
+}
+
+#main :is([data-testid="album-page"], [data-testid="playlist-page"], [data-testid="artist-page"]) .main-entityHeader-title {
+    letter-spacing: -0.035em;
+}
+
+#main :is([data-testid="playlist-toolbar"], .main-actionBar-ActionBarRow) {
+    border-radius: var(--vitrify-radius-card);
+}
+
+#main :is(.main-trackList-trackListRow, [data-testid="tracklist-row"]) {
+    border-radius: var(--vitrify-radius-row);
+}
+
+#main :is(.main-trackList-trackListRow, [data-testid="tracklist-row"]):hover {
+    background-color: var(--vitrify-hover);
+}
+
+#main [role="row"][aria-selected="true"] > :is(.main-trackList-trackListRow, [data-testid="tracklist-row"]),
+#main :is(.main-trackList-trackListRow, [data-testid="tracklist-row"])[aria-selected="true"] {
+    background-color: var(--vitrify-selected);
+    box-shadow: inset 0 0 0 1px var(--vitrify-edge);
+}
+
+/* Tagify supplies its own column sizes. Recover spacing before the pane needs to scroll. */
+@container main-view-grid-area (max-width: 860px) {
+    #main-view :is(.main-trackList-trackListRowGrid, .main-trackList-trackListHeaderRow)[style*="[tagify]"] {
+        column-gap: clamp(4px, calc((100cqw - 780px) / 6 + 4px), 16px);
+        padding-inline: clamp(6px, calc((100cqw - 780px) / 10 + 6px), 16px);
+    }
+}
+
+/* Spotify uses this semantic color for the playing track's title and marker. */
+#main :is(.main-trackList-trackListRow, [data-testid="tracklist-row"]) {
+    --text-bright-accent: var(--vitrify-accent);
+    --essential-bright-accent: var(--vitrify-accent);
+}
+
+#main .main-trackList-trackListHeaderRow {
+    border-bottom-color: var(--vitrify-edge);
+}
+
+#main #Desktop_LeftSidebar_Id .YourLibraryX,
+#main :is([data-npv-root], [data-testid="now-playing-bar"])
+    :is([aria-current="page"], button[aria-pressed="true"], button[aria-checked="true"]) {
+    --text-bright-accent: var(--vitrify-accent);
+    --essential-bright-accent: var(--vitrify-accent);
+}
+
+/* Glass treatments for native filters and field controls. */
+#main :is([data-testid="home-page"], [data-testid="playlist-page"], #searchPage, [data-testid="search-page"],
+          #Desktop_LeftSidebar_Id) [data-encore-chip-id],
+#main :is([data-testid="playlist-toolbar"], .main-actionBar-ActionBarRow)
+    :is(button[aria-haspopup="menu"], input[type="search"], input[role="searchbox"]),
+#main [data-testid="settings-page"] :is(select, button[role="combobox"]) {
+    background-color: var(--vitrify-control);
+    border-radius: var(--vitrify-radius-pill);
+    box-shadow: var(--vitrify-rim);
+    transition: background-color var(--vitrify-fast), box-shadow var(--vitrify-fast);
+}
+
+#main :is([data-testid="home-page"], [data-testid="playlist-page"], #searchPage, [data-testid="search-page"],
+          #Desktop_LeftSidebar_Id) [data-encore-chip-id]:is([aria-checked="true"], [aria-pressed="true"]),
+#main :is([data-testid="playlist-toolbar"], .main-actionBar-ActionBarRow)
+    button[aria-haspopup="menu"][aria-expanded="true"] {
+    --text-base: var(--spice-text);
+    background-color: var(--vitrify-selected);
+    color: var(--spice-text);
+}
+
+#main :is([data-testid="home-page"], [data-testid="playlist-page"], #searchPage, [data-testid="search-page"],
+          #Desktop_LeftSidebar_Id) [data-encore-chip-id]:not(:disabled, [aria-disabled="true"]):active,
+#main :is([data-testid="playlist-toolbar"], .main-actionBar-ActionBarRow)
+    button[aria-haspopup="menu"]:enabled:active {
+    box-shadow: inset 0 1px 3px var(--vitrify-reflection), var(--vitrify-rim);
+}
+
+#main :is([data-testid="playlist-toolbar"], .main-actionBar-ActionBarRow)
+    button[data-testid="play-button"]:enabled {
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+/* Portaled native surfaces can be outside #main. Keep their positioning and overflow. */
+:is(#context-menu [role="menu"], [data-encore-id="menu"][role="menu"],
+    .ReactModal__Content[role="dialog"]:not([style*="background"])) {
+    background-color: var(--vitrify-overlay);
+    background-image: var(--vitrify-glint);
+    border-radius: var(--vitrify-radius-card);
+    box-shadow: var(--vitrify-rim), var(--vitrify-overlay-shadow);
+}
+
+html .tippy-box[data-theme~="activation"] {
+    border-radius: var(--vitrify-radius-row);
+    box-shadow: var(--vitrify-rim), var(--vitrify-lift);
+}
+
+#main :is(#main-view, #Desktop_LeftSidebar_Id, [data-npv-root], .NowPlayingView) .os-scrollbar {
+    --os-handle-bg: rgba(var(--spice-rgb-text), 0.19);
+    --os-handle-bg-hover: rgba(var(--spice-rgb-text), 0.42);
+    --os-handle-bg-active: rgba(var(--spice-rgb-text), 0.53);
+    --os-handle-border-radius: var(--vitrify-radius-pill);
+}
+
+/* Two sticky layers share a tint. Only the title layer uses a backdrop filter. */
+#main-view :is(.main-topBar-background, .main-trackList-trackListHeader) {
+    background-color: var(--vitrify-sticky);
+}
+
+#main-view .main-topBar-background {
+    background-image: var(--vitrify-specular), var(--vitrify-content-glint);
+    background-size: 100% 1px, auto, auto;
+    background-repeat: no-repeat;
+}
+
+#main-view .main-topBar-background::after {
+    background-image: none;
+}
+
+#main-view [data-testid="topbar"] .main-topBar-overlay {
+    background-color: transparent;
+}
+
+#main-view .main-trackList-trackListHeader {
+    background-color: var(--vitrify-sticky-columns);
+    box-shadow: inset 0 -1px var(--vitrify-edge);
+}
+
+/* The inset reflection follows the dock's curve and leaves its controls alone. */
+@supports (mask-composite: exclude) and (backdrop-filter: saturate(1.15)) {
+    #main [data-testid="now-playing-bar"] {
+        position: relative;
+    }
+
+    #main [data-testid="now-playing-bar"]::before {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        inset: 1px;
+        padding: var(--vitrify-rim-width);
+        border-radius: calc(var(--vitrify-radius-player) - 1px);
+        background: linear-gradient(118deg, var(--vitrify-wash-soft), transparent 50% 82%, var(--vitrify-wash-soft));
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        backdrop-filter: saturate(1.18) contrast(1.04);
+    }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    #main-view .main-topBar-background {
+        backdrop-filter: var(--vitrify-backdrop);
+    }
+}
+
+#main :is(#global-nav-bar, [data-testid="now-playing-bar"], #Desktop_LeftSidebar_Id)
+      :is(a, button, input):focus-visible {
+    outline: 2px solid var(--vitrify-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 880px) {
+    :root {
+        --vitrify-radius-window: 14px;
+        --vitrify-gap: 5px;
+        --vitrify-inset: 2px;
+    }
+}
+
+@media (max-width: 720px) {
+    :root {
+        --vitrify-inset: 0px;
+        --vitrify-gap: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --vitrify-fast: 0ms;
+        --vitrify-ambient-duration: 0ms;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    :root {
+        --vitrify-ambient-strength: 0%;
+        --vitrify-backdrop: none;
+        --vitrify-titlebar: var(--spice-sidebar);
+        --vitrify-sticky: var(--spice-player);
+        --vitrify-sticky-columns: var(--vitrify-sticky);
+        --vitrify-accent: var(--spice-button);
+        --vitrify-specular: none;
+        --vitrify-edge-wash: none;
+        --vitrify-button-glint: none;
+        --vitrify-panel: var(--spice-main);
+        --vitrify-sidebar: var(--spice-player);
+        --vitrify-dock: var(--spice-player);
+        --vitrify-control: var(--spice-main-elevated);
+        --vitrify-selected: var(--spice-tab-active);
+        --vitrify-glint: none;
+        --vitrify-lens: none;
+        --vitrify-content-glint: none;
+        --vitrify-lift: none;
+        --vitrify-shadow: none;
+        --vitrify-overlay-shadow: none;
+    }
+
+    #main [data-testid="now-playing-bar"]::before {
+        content: none;
+        backdrop-filter: none;
+    }
+
+    #main :is(.Root__top-container, div:has(> #Desktop_LeftSidebar_Id):has(> #main-view)) {
+        background-image: none;
+    }
+
+    #main :is(.main-card-card, [data-testid="top-result-card"], [data-encore-id="cardInteractive"]):not(:hover, :focus-within) {
+        background-color: var(--spice-card);
+    }
+}
+
+@media (forced-colors: active) {
+    #main :is(#global-nav-bar, [data-testid="now-playing-bar"], #Desktop_LeftSidebar_Id)
+          :is(a, button, input):focus-visible {
+        outline-color: Highlight;
+    }
+}
